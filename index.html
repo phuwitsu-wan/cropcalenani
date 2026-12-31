@@ -5,14 +5,17 @@
   <meta name="google" content="notranslate" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#2bb5b8" />
-  <title>ปฏิทินเพาะปลูกแอนิเมชัน · อารักขาพืช เพชรบูรณ์</title>
-  <link rel="icon" href="/favicon.png" />
+  <title>ปฏิทินเพาะปลูก · อารักขาพืช เพชรบูรณ์</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/manifest.webmanifest" />
 </head>
 <body>
   <div id="app">
     <header class="top" id="topbar">
       <h1>ปฏิทินเพาะปลูกเท่าทันภูมิอากาศ</h1>
-      <p>เลือกพืชและวันที่ปลูก แล้วดูแอนิเมชันช่วงเฝ้าระวังศัตรูพืช การจัดการปุ๋ย น้ำ และจุดวิกฤตตลอดฤดู</p>
+      <p>เลือกพืชและวันที่ปลูก แล้วดูช่วงเฝ้าระวังศัตรูพืช การจัดการปุ๋ย น้ำ และจุดวิกฤตตลอดฤดู</p>
     </header>
 
     <section class="card" id="form">
@@ -37,15 +40,12 @@
 
       <div class="row wrap">
         <span class="hint">เลือกข้อมูลที่จะแสดงและแก้ไขแถบได้หลังสร้างปฏิทิน</span>
-        <button type="button" class="btn primary" id="btnGo">สร้างปฏิทินแอนิเมชัน</button>
+        <button type="button" class="btn primary" id="btnGo">สร้างปฏิทิน</button>
       </div>
     </section>
 
     <section class="card stage" id="stage" hidden>
       <div class="ctl">
-        <button type="button" class="btn primary" id="btnPlay">เล่น</button>
-        <input type="range" id="scrub" min="0" max="1000" value="0" aria-label="ตำแหน่งเวลา" />
-        <select id="speed" aria-label="ความเร็ว"><option value="0.5">ช้า</option><option value="1" selected>ปกติ</option><option value="2">เร็ว</option></select>
         <button type="button" class="btn ghost" id="btnEdit">โหมดแก้ไขแถบ</button>
         <button type="button" class="btn ghost" id="btnPng">บันทึกเป็นภาพ PNG</button>
       </div>
@@ -54,7 +54,6 @@
         <b>โหมดแก้ไข:</b> ลากแถบเพื่อเลื่อน · ลากที่ขอบแถบเพื่อปรับช่วง · ลากเส้นแบ่งระยะเพื่อปรับวัน · แตะแถบเพื่อแก้ไขชื่อ/ตัวเลข
         <span class="row"><button type="button" class="btn ghost" id="addCrit">+ จุดวิกฤต</button><button type="button" class="btn ghost" id="addFert">+ การใส่ปุ๋ย</button><button type="button" class="btn ghost" id="btnReset">รีเซ็ตการแก้ไข</button></span>
       </div>
-      <div class="now" id="now"></div>
       <div id="svgwrap"></div>
       <div class="detail" id="detail"><div class="muted">แตะที่แถบในภาพ (ระยะ ปุ๋ย จุดวิกฤต ศัตรูพืช) เพื่อดูรายละเอียดและสารที่ใช้ได้</div></div>
       <div class="status" id="status"></div>

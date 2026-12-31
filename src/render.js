@@ -2,7 +2,7 @@ import { stageAt, waterCurve, nutrientCurves } from './model.js';
 import { ruleLevels } from './risk.js';
 
 export const W = 1600;
-const X0 = 250, X1 = 1560;
+const X0 = 292, X1 = 1560;
 const TH_M = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
 const STAGE_COL = ['#bfe8c9', '#d9efae', '#f7eaa0', '#fbd79a', '#f7b9a0', '#e3c9ea', '#c5d9f0', '#c9ece9', '#f0d9c0', '#d6e6b8', '#f5e3a8', '#ecc8c8', '#cfe3d0'];
 const LV_COL = ['', '#f6d365', '#f59e0b', '#dc2626'];
@@ -96,7 +96,7 @@ export function render(model, opts) {
   y = head + 8;
   function rowLabel(yy, hh, text, color) {
     labels += '<rect x="22" y="' + yy + '" width="' + (X0 - 40) + '" height="' + hh + '" rx="10" fill="' + (color || '#2bb5b8') + '"/>' +
-      '<text x="' + (22 + (X0 - 40) / 2) + '" y="' + (yy + hh / 2 + 5) + '" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">' + esc(fit(text, 15, X0 - 56)) + '</text>';
+      '<text x="' + (22 + (X0 - 40) / 2) + '" y="' + (yy + hh / 2 + 7) + '" font-size="21" font-weight="700" fill="#fff" text-anchor="middle">' + esc(fit(text, 21, X0 - 48)) + '</text>';
   }
 
   // ── แถวเดือน ──
@@ -121,9 +121,9 @@ export function render(model, opts) {
 
   // ── แถวอายุพืช ──
   const ageY = y;
-  rowLabel(ageY, 30, 'อายุพืช (วัน)');
-  m.stages.forEach(function (s) { body += '<line x1="' + X(s.from) + '" y1="' + ageY + '" x2="' + X(s.from) + '" y2="' + (ageY + 30) + '" stroke="#2bb5b8" stroke-dasharray="3 3"/>' + txt(X(s.from) + 4, ageY + 20, s.from, 14, '#0f6b6e', 'font-weight="700"'); });
-  body += txt(X(total) - 4, ageY + 20, total, 14, '#0f6b6e', 'text-anchor="end" font-weight="700"');
+  rowLabel(ageY, 38, 'อายุพืช (วัน)');
+  m.stages.forEach(function (s) { body += '<line x1="' + X(s.from) + '" y1="' + ageY + '" x2="' + X(s.from) + '" y2="' + (ageY + 38) + '" stroke="#2bb5b8" stroke-dasharray="3 3"/>' + txt(X(s.from) + 4, ageY + 25, s.from, 14, '#0f6b6e', 'font-weight="700"'); });
+  body += txt(X(total) - 4, ageY + 25, total, 14, '#0f6b6e', 'text-anchor="end" font-weight="700"');
   y += 38;
 
   // ── กราฟ ──
@@ -168,7 +168,7 @@ export function render(model, opts) {
   m.stages.forEach(function (s, i) {
     const xa = X(s.from), xb = X(s.to), wd = xb - xa;
     const id = 's' + i;
-    items[id] = { title: 'ระยะ' + s.name, rows: [['ช่วงอายุ', s.from + '–' + s.to + ' วัน (' + thaiDate(addDays(startStr, s.from)) + ' – ' + thaiDate(addDays(startStr, Math.min(total, s.to))) + ')'], ['ค่า Kc (ความต้องการน้ำ)', s.kc]] };
+    items[id] = { title: 'ระยะ' + s.name, rows: [['ช่วงอายุ', s.from + '–' + s.to + ' วัน (' + thaiDate(addDays(startStr, s.from)) + ' – ' + thaiDate(addDays(startStr, Math.min(total, s.to))) + ')'], ['ค่า Kc (ความต้องการน้ำ)', s.kc]].concat(m.basis === 'gdd' && s.gdd != null ? [['GDD สะสมที่เริ่มระยะนี้', s.gdd + ' (Tbase ' + m.crop.tbase + '°C / Tcap ' + m.crop.tcap + '°C)']] : []) };
     body += '<g class="hit" ' + hitA(id, 'stage', i) + '><rect x="' + xa + '" y="' + stY + '" width="' + wd + '" height="' + stH + '" fill="' + STAGE_COL[i % STAGE_COL.length] + '" stroke="#fff" stroke-width="2"/>' +
       txt(xa + wd / 2, stY + 25, fit(s.name, 15, wd - 8), 15, '#27484d', 'text-anchor="middle" font-weight="600"') + '</g>';
   });
@@ -246,7 +246,7 @@ export function render(model, opts) {
   });
   if (pe.length) {
     const n = packLanes(pe, 5);
-    const pY = y, pH = n * 25 + 8;
+    const pY = y, pH = Math.max(n * 25 + 8, 42);
     rowLabel(pY, pH, m.pestFromRules ? 'โรค/แมลงที่ต้องเฝ้าระวัง' : 'ศัตรูพืชตามระยะ', '#7b3fa0');
     body += '<rect x="' + X0 + '" y="' + pY + '" width="' + (X1 - X0) + '" height="' + pH + '" fill="#f8f3fb" stroke="#dccbe8"/>';
     pe.forEach(function (q) {
@@ -275,7 +275,7 @@ export function render(model, opts) {
   const wl = SH.weather ? lanes.filter(function (q) { return ruleSel.indexOf(q.i) >= 0; }) : [];
   if (SH.weather) {
   const wY = y;
-  const wH = Math.max(1, wl.length) * 20 + 10;
+  const wH = Math.max(2, wl.length) * 20 + 10;
   rowLabel(wY, wH, 'ความเสี่ยงตามอากาศ', '#c2571a');
   body += '<rect x="' + X0 + '" y="' + wY + '" width="' + (X1 - X0) + '" height="' + wH + '" fill="#fffaf5" stroke="#f0d6c0"/>';
   if (!cl) body += txt(X0 + 12, wY + 22, 'ยังไม่มีข้อมูลอากาศ — เลือกตำแหน่งแปลงเพื่อแสดงช่วงเสี่ยงตามอากาศ', 14, '#8a5a3a');
@@ -305,12 +305,12 @@ export function render(model, opts) {
   // ท้ายภาพ
   const foot = y + 6;
   const hasDraft = m.critical.some(function (c) { return c.basis === 'draft'; });
-  body += txt(X0 - 228, foot + 14, 'ที่มา: ฐานข้อมูลปฏิทินเพาะปลูกเท่าทันสภาพภูมิอากาศ · ศัตรูพืช/ปุ๋ยตามคำแนะนำกรมวิชาการเกษตรที่รวบรวมในแอป · อัตราสารเคมีตรวจฉลากและ PHI ก่อนใช้ทุกครั้ง' + (hasDraft ? ' · * = จุดวิกฤตที่ประเมินเบื้องต้น รอตรวจทาน' : ''), 12, '#5b7479');
-  body += txt(X0 - 228, foot + 32, 'จัดทำโดย สำนักงานเกษตรจังหวัดเพชรบูรณ์ · กลุ่มอารักขาพืช', 12, '#5b7479');
+  body += txt(22, foot + 14, 'ที่มา: ฐานข้อมูลปฏิทินเพาะปลูกเท่าทันสภาพภูมิอากาศ · ศัตรูพืช/ปุ๋ยตามคำแนะนำกรมวิชาการเกษตรที่รวบรวมในแอป · อัตราสารเคมีตรวจฉลากและ PHI ก่อนใช้ทุกครั้ง' + (hasDraft ? ' · * = จุดวิกฤตที่ประเมินเบื้องต้น รอตรวจทาน' : ''), 12, '#5b7479');
+  body += txt(22, foot + 32, 'จัดทำโดย สำนักงานเกษตรจังหวัดเพชรบูรณ์ · กลุ่มอารักขาพืช', 12, '#5b7479');
   const H = foot + 48 + 14;
 
   const title = 'ปฏิทินการปลูก' + m.name + ' เริ่มปลูก ' + thaiDate(startStr);
-  const sub = (opts.place ? 'พื้นที่: ' + opts.place + ' · ' : '') + 'ระยะเวลา ' + total + ' วัน · เก็บเกี่ยว/สิ้นสุดรอบ ประมาณ ' + thaiDate(addDays(startStr, total));
+  const sub = (opts.place ? 'พื้นที่: ' + opts.place + ' · ' : '') + 'ระยะเวลา ' + total + ' วัน · เก็บเกี่ยว/สิ้นสุดรอบ ประมาณ ' + thaiDate(addDays(startStr, total)) + ' · ' + (m.basis === 'gdd' ? 'ระยะคำนวณตามหน่วยความร้อนสะสม (GDD)' : 'ระยะตามจำนวนวันหลังปลูก');
   const svg = '<svg xmlns="http://www.w3.org/2000/svg" id="infog" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" font-family="' + FONT + '">' +
     '<defs><clipPath id="rv"><rect id="rvRect" x="0" y="0" width="' + (opts.reveal === undefined ? W : opts.reveal) + '" height="' + H + '"/></clipPath></defs>' +
     '<rect x="0" y="0" width="' + W + '" height="' + H + '" rx="26" fill="#2bb5b8"/>' +
@@ -319,7 +319,6 @@ export function render(model, opts) {
     '<text x="28" y="88" font-size="17" fill="#e8ffff">' + esc(sub) + '</text>' +
     labels +
     '<g clip-path="url(#rv)">' + body + '</g>' +
-    '<g id="ph" style="pointer-events:none" opacity="0"><line x1="0" x2="0" y1="' + (monY - 4) + '" y2="' + (foot - 6) + '" stroke="#e5473f" stroke-width="3"/><g id="phb"><rect x="-82" y="' + (monY - 30) + '" width="164" height="26" rx="13" fill="#e5473f"/><text id="pht" x="0" y="' + (monY - 12) + '" font-size="14" font-weight="700" fill="#fff" text-anchor="middle"></text></g></g>' +
     '</svg>';
   return { svg: svg, items: items, H: H, X0: X0, X1: X1, ruleList: ruleList, total: total };
 }

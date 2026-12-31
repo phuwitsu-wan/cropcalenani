@@ -53,7 +53,7 @@ export async function loadClimate(lat, lon, startStr, days) {
     if (!r) { rows.push({ date: date, none: true }); continue; }
     dry = r.rain < 1 ? dry + 1 : 0;
     if (src === 'actual') nActual++; else nAnalog++;
-    rows.push({ date: date, tmean: r.tmean, rhMean: r.rhMean, rhNight: r.rhNight, wetHours: r.wetHours, rain: r.rain, dryStreak: dry, src: src });
+    rows.push({ date: date, tmax: r.tmax, tmin: r.tmin, tmean: r.tmean, rhMean: r.rhMean, rhNight: r.rhNight, wetHours: r.wetHours, rain: r.rain, dryStreak: dry, src: src });
   }
   return { rows: rows, nActual: nActual, nAnalog: nAnalog };
 }
@@ -68,7 +68,7 @@ export function mockClimate(startStr, days) {
     const rainy = mo >= 5 && mo <= 10;
     const rain = rainy ? ((d * 7) % 5 === 0 ? 30 : ((d % 3) ? 4 : 0)) : (d % 23 === 0 ? 6 : 0);
     dry = rain < 1 ? dry + 1 : 0;
-    rows.push({ date: date, tmean: rainy ? 27 : 24, rhMean: rainy ? 86 : 62, rhNight: rainy ? 93 : 75, wetHours: rainy ? 10 : 2, rain: rain, dryStreak: dry, src: d < 20 ? 'actual' : 'analog' });
+    rows.push({ date: date, tmax: rainy ? 32 : 31, tmin: rainy ? 23 : 17, tmean: rainy ? 27 : 24, rhMean: rainy ? 86 : 62, rhNight: rainy ? 93 : 75, wetHours: rainy ? 10 : 2, rain: rain, dryStreak: dry, src: d < 20 ? 'actual' : 'analog' });
   }
   return { rows: rows, nActual: 20, nAnalog: days - 19 };
 }

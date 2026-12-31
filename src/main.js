@@ -1,6 +1,7 @@
 import './style.css';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
+import { CROPS } from './data/crops.js';
 import { CROP_IDS, SHORT, FORM, buildModel, stageAt, snapshotEdits, applyEdits, parseNPK } from './model.js';
 import { render, W, thaiDate, addDays, esc } from './render.js';
 import { loadClimate, mockClimate } from './climate.js';
@@ -19,21 +20,19 @@ const S = {
   place: lsGet('place', ''),
   mode: qs.get('mode') || 'both',
   show: { water: true, n: true, p: true, k: true, stage: true, glyph: true, fert: true, critical: true, pest: true, weather: true },
-  pestSel: null, ruleSel: null, edit: false, cur: null, t: 0, playing: false, speed: 1,
+  pestSel: null, ruleSel: null, edit: false, cur: null, stageEdited: false,
   model: null, climate: null, out: null, mock: qs.get('mock') === '1'
 };
 if (CROP_IDS.indexOf(S.crop) < 0) S.crop = 'rice';
 if (qs.get('embed') === '1') document.body.classList.add('embed');
 
 // ── ปุ่มเลือกพืช ──
-function miniIcon(form) {
-  const m = { grass: '<path d="M10 30 Q10 16 6 8M16 30 Q16 14 16 4M22 30 Q22 16 26 8" stroke="#3aa655" stroke-width="3" fill="none" stroke-linecap="round"/>', bush: '<path d="M16 30V10" stroke="#5b8f3a" stroke-width="3"/><ellipse cx="9" cy="18" rx="7" ry="3.5" fill="#3aa655"/><ellipse cx="23" cy="13" rx="7" ry="3.5" fill="#3aa655"/>', bulb: '<path d="M12 22 Q10 12 8 6M20 22 Q22 12 24 6" stroke="#3aa655" stroke-width="3" fill="none"/><ellipse cx="16" cy="25" rx="9" ry="6" fill="#fbf6ea" stroke="#d8cdb0"/>', head: '<circle cx="16" cy="19" r="11" fill="#7cc576"/><circle cx="16" cy="19" r="6.5" fill="#a5dc9c"/>', tree: '<rect x="14" y="16" width="4" height="14" fill="#8a5a2b"/><circle cx="16" cy="12" r="10" fill="#3f9d57"/>' };
-  return '<svg width="32" height="32" viewBox="0 0 32 32">' + m[form] + '</svg>';
-}
+const DURIAN_SVG = '<svg class="ic" width="42" height="42" viewBox="0 0 24 24"><path d="M 21.3,13.9 L 18.0,14.7 L 20.4,17.0 L 17.0,16.6 L 18.5,19.7 L 15.5,18.1 L 15.8,21.5 L 13.5,19.0 L 12.7,22.3 L 11.4,19.2 L 9.5,22.0 L 9.3,18.6 L 6.6,20.5 L 7.6,17.3 L 4.3,18.2 L 6.3,15.5 L 3.0,15.3 L 5.8,13.5 L 2.7,12.1 L 6.0,11.3 L 3.6,9.0 L 7.0,9.4 L 5.5,6.3 L 8.5,7.9 L 8.2,4.5 L 10.5,7.0 L 11.3,3.7 L 12.6,6.8 L 14.5,4.0 L 14.7,7.4 L 17.4,5.5 L 16.4,8.7 L 19.7,7.8 L 17.7,10.5 L 21.0,10.7 L 18.2,12.5 Z" fill="#8A9A3B" stroke="#5C6B22" stroke-width="0.6" stroke-linejoin="round"/><ellipse cx="12" cy="13.5" rx="4.4" ry="4.8" fill="#C9D77A" opacity=".55"/></svg>';
+function cropIcon(id) { return id === 'durian' ? DURIAN_SVG : '<span class="ic">' + (CROPS[id] ? CROPS[id].emoji : '') + '</span>'; }
 CROP_IDS.forEach(function (id) {
   const b = document.createElement('button');
   b.type = 'button'; b.className = 'crop' + (id === S.crop ? ' on' : ''); b.dataset.id = id;
-  b.innerHTML = miniIcon(FORM[id]) + SHORT[id];
+  b.innerHTML = cropIcon(id) + '<span>' + SHORT[id] + '</span>';
   b.onclick = function () { S.crop = id; lsSet('crop', id); document.querySelectorAll('.crop').forEach(function (x) { x.classList.toggle('on', x.dataset.id === id); }); updateDateLabel(); };
   $('crops').appendChild(b);
 });
@@ -92,81 +91,44 @@ $('mOk').onclick = async function () {
 const BASE = import.meta.env.BASE_URL;
 function ropts(extra) { return Object.assign({ show: S.show, pestSel: S.pestSel, ruleSel: S.ruleSel, climate: S.climate, place: S.place, edit: S.edit, base: BASE }, extra); }
 function draw() {
-  S.out = render(S.model, ropts({ reveal: 0 }));
+  S.out = render(S.model, ropts({}));
   $('svgwrap').innerHTML = S.out.svg;
-  apply();
 }
 let raf = 0;
 function redrawSoon() { if (raf) return; raf = requestAnimationFrame(function () { raf = 0; draw(); }); }
-function apply() {
-  const m = S.model; if (!m || !S.out) return;
-  const day = S.t * m.total;
-  const x = S.out.X0 + (S.out.X1 - S.out.X0) * S.t;
-  const rect = $('rvRect');
-  rect.setAttribute('width', S.t >= 1 ? W : x);
-  const ph = $('ph');
-  if (ph) { ph.setAttribute('opacity', S.t > 0 && S.t < 1 ? 1 : 0); ph.setAttribute('transform', 'translate(' + x + ' 0)'); $('pht').textContent = thaiDate(addDays(m.start, Math.round(day))); }
-  $('scrub').value = Math.round(S.t * 1000);
-  now(Math.round(day));
-}
-function now(d) {
-  const m = S.model, st = stageAt(m, d);
-  const date = thaiDate(addDays(m.start, d));
-  let h = '<b>' + date + '</b> · อายุ ' + d + ' วัน · ระยะ<b>' + esc(st.name) + '</b>';
-  const fe = m.ferts.filter(function (f) { return Math.abs(d - f.dap) <= Math.max(3, f.win / 2); });
-  const ps = m.pests.filter(function (p) { return p.spans.some(function (s) { return d >= s[0] && d < s[1]; }); });
-  const cr = m.critical.filter(function (c) { return c.spans.some(function (s) { return d >= s[0] && d < s[1]; }); });
-  if (cr.length) h += '<br>จุดวิกฤต: ' + cr.map(function (c) { return '<span class="t" style="background:#e5473f">' + esc(c.label) + '</span>'; }).join('') + esc(cr[0].why);
-  if (fe.length) h += '<br>ปุ๋ย: ' + fe.map(function (f) { return '<span class="t" style="background:#e6892b">' + esc(f.formula.slice(0, 24)) + '</span>'; }).join('');
-  if (ps.length) h += '<br>เฝ้าระวัง: ' + ps.slice(0, 6).map(function (p) { return '<span class="t" style="background:' + (p.kind === 'disease' ? '#8e44ad' : '#e08a00') + '">' + esc(p.name) + '</span>'; }).join('') + (ps.length > 6 ? ' +' + (ps.length - 6) : '');
-  $('now').innerHTML = h;
-}
 async function generate() {
   S.date = $('date').value || todayStr();
   lsSet('crop', S.crop);
-  S.model = buildModel(S.crop, S.date);
-  S.editsApplied = applyEdits(S.model, lsGet('edit:' + S.crop, null));
   const sv = lsGet('sel:' + S.crop, null);
   if (sv) { Object.assign(S.show, sv.show || {}); S.pestSel = sv.pests || null; S.ruleSel = sv.rules || null; }
   else { S.pestSel = null; S.ruleSel = null; }
   S.edit = false; document.body.classList.remove('editing'); $('editbar').hidden = true; $('btnEdit').textContent = 'โหมดแก้ไขแถบ';
-  S.climate = null; S.t = 0; S.playing = false;
+  S.climate = null; S.climateAll = null; S.cur = null;
   $('stage').hidden = false;
+  const cdef = CROPS[S.crop], span = Math.ceil(1.5 * (cdef.cycleDays || 150)) + 2;
+  let note = '';
+  if (S.mock) { S.climateAll = mockClimate(S.date, span); }
+  else if (S.lat !== null && S.lon !== null) {
+    $('status').textContent = 'กำลังดึงข้อมูลอากาศ…';
+    try { S.climateAll = await loadClimate(S.lat, S.lon, S.date, span); }
+    catch (e) { note = 'ดึงข้อมูลอากาศไม่สำเร็จ (' + e.message + ') แสดงเฉพาะข้อมูลตามระยะพืช'; }
+  } else note = 'ยังไม่ได้เลือกตำแหน่งแปลง ระยะพืชจึงนับตามจำนวนวันหลังปลูก และไม่แสดงความเสี่ยงตามอากาศ';
+  const rows = S.climateAll ? S.climateAll.rows : null;
+  S.model = buildModel(S.crop, S.date, rows);
+  S.editsApplied = applyEdits(S.model, lsGet('edit:' + S.crop, null));
+  S.stageEdited = !!(lsGet('edit:' + S.crop, null) || {}).stagesEdited;
+  if (S.climateAll) S.climate = Object.assign({}, S.climateAll, { rows: S.climateAll.rows.slice(0, S.model.total + 1) });
   draw();
-  $('btnPlay').textContent = 'เล่น';
   $('detail').innerHTML = '<div class="muted">แตะที่แถบในภาพ (ระยะ ปุ๋ย จุดวิกฤต ศัตรูพืช) เพื่อดูรายละเอียดและสารที่ใช้ได้</div>';
   buildSel();
   $('stage').scrollIntoView({ behavior: 'smooth', block: 'start' });
-  if (S.editsApplied) $('status').textContent = 'ใช้ค่าที่คุณปรับแก้ไว้ก่อนหน้า (กด "รีเซ็ตการแก้ไข" ในโหมดแก้ไขเพื่อกลับเป็นค่าเดิม)';
-  if (S.mock) { S.climate = mockClimate(S.date, S.model.total); $('status').textContent = 'โหมดทดสอบ: ใช้อากาศจำลอง'; }
-  else if (S.lat !== null && S.lon !== null) {
-    $('status').textContent = 'กำลังดึงข้อมูลอากาศ…';
-    try { S.climate = await loadClimate(S.lat, S.lon, S.date, S.model.total); $('status').textContent = ''; }
-    catch (e) { $('status').textContent = 'ดึงข้อมูลอากาศไม่สำเร็จ (' + e.message + ') แสดงเฉพาะข้อมูลตามระยะพืช'; }
-  } else $('status').textContent = 'ยังไม่ได้เลือกตำแหน่งแปลง จึงแสดงเฉพาะข้อมูลตามระยะพืช';
-  if (S.climate) { const t = S.t; draw(); S.t = t; apply(); }
-  buildSel();
-  play();
+  $('status').textContent = note || (S.mock ? 'โหมดทดสอบ: ใช้อากาศจำลอง' : '') || '';
+  if (S.editsApplied) $('status').textContent += (S.editsApplied ? ' ใช้ค่าที่คุณปรับแก้ไว้ก่อนหน้า (กด "รีเซ็ตการแก้ไข" ในโหมดแก้ไขเพื่อกลับเป็นค่าเดิม)' : '');
 }
 $('btnGo').onclick = generate;
 
-// ── เล่น ──
-let last = 0;
-function tick(ts) {
-  if (!S.playing) return;
-  const dt = (ts - last) / 1000; last = ts;
-  S.t = Math.min(1, S.t + dt * S.speed / 16);
-  apply();
-  if (S.t >= 1) { S.playing = false; $('btnPlay').textContent = 'เล่นซ้ำ'; return; }
-  requestAnimationFrame(tick);
-}
-function play() { if (S.t >= 1) S.t = 0; S.playing = true; last = performance.now(); $('btnPlay').textContent = 'หยุด'; requestAnimationFrame(tick); }
-$('btnPlay').onclick = function () { if (S.playing) { S.playing = false; $('btnPlay').textContent = 'เล่นต่อ'; } else play(); };
-$('scrub').oninput = function () { S.playing = false; $('btnPlay').textContent = 'เล่นต่อ'; S.t = $('scrub').value / 1000; apply(); };
-$('speed').onchange = function () { S.speed = +$('speed').value; };
-
 // ── รายละเอียด / ฟอร์มแก้ไข ──
-function saveEdits() { lsSet('edit:' + S.crop, snapshotEdits(S.model)); }
+function saveEdits() { lsSet('edit:' + S.crop, snapshotEdits(S.model, S.stageEdited)); }
 function saveSel() { lsSet('sel:' + S.crop, { show: S.show, pests: S.pestSel, rules: S.ruleSel }); }
 function dayDate(d) { return thaiDate(addDays(S.model.start, Math.max(0, Math.min(S.model.total, d)))); }
 function fld(label, type, val, f, extra) {
@@ -205,7 +167,7 @@ $('detail').addEventListener('input', function (e) {
   if (c.kind === 'stage') {
     const st = m.stages[c.i];
     if (f === 'name') st.name = v;
-    else if (f === 'from' && c.i > 0) { const nv = num(v, m.stages[c.i - 1].from + 1, st.to - 1); st.from = nv; m.stages[c.i - 1].to = nv; }
+    else if (f === 'from' && c.i > 0) { S.stageEdited = true; const nv = num(v, m.stages[c.i - 1].from + 1, st.to - 1); st.from = nv; m.stages[c.i - 1].to = nv; }
   } else if (c.kind === 'pest') {
     const p = m.pests[c.i], sp = p.spans[c.s];
     if (f === 'name') p.name = v; else if (f === 'from') sp[0] = num(v, 0, sp[1] - 1); else if (f === 'to') sp[1] = num(v, sp[0] + 1, T);
@@ -255,7 +217,7 @@ window.addEventListener('pointermove', function (e) {
   if (!drag) return;
   const dx = e.clientX - drag.x0; if (Math.abs(dx) > 3) drag.moved = true; if (!drag.moved) return;
   const d = Math.round(dx * drag.dpp), m = S.model, T = m.total;
-  if (drag.kind === 'stage') { const lo = m.stages[drag.i - 1].from + 1, hi = m.stages[drag.i].to - 1; const nv = Math.max(lo, Math.min(hi, drag.orig + d)); m.stages[drag.i].from = nv; m.stages[drag.i - 1].to = nv; }
+  if (drag.kind === 'stage') { S.stageEdited = true; const lo = m.stages[drag.i - 1].from + 1, hi = m.stages[drag.i].to - 1; const nv = Math.max(lo, Math.min(hi, drag.orig + d)); m.stages[drag.i].from = nv; m.stages[drag.i - 1].to = nv; }
   else if (drag.kind === 'fert') m.ferts[drag.i].dap = Math.max(0, Math.min(T, drag.orig + d));
   else {
     const sp = drag.kind === 'pest' ? m.pests[drag.i].spans[drag.s] : m.critical[drag.i].spans[drag.s], o = drag.orig, len = o[1] - o[0];
@@ -274,7 +236,6 @@ window.addEventListener('pointerup', function () {
 $('btnEdit').onclick = function () {
   S.edit = !S.edit; document.body.classList.toggle('editing', S.edit); $('editbar').hidden = !S.edit;
   $('btnEdit').textContent = S.edit ? 'ออกจากโหมดแก้ไข' : 'โหมดแก้ไขแถบ';
-  if (S.edit) { S.playing = false; S.t = 1; $('btnPlay').textContent = 'เล่นซ้ำ'; }
   draw();
 };
 $('addCrit').onclick = function () { const m = S.model, mid = Math.round(m.total / 2); m.critical.push({ label: 'จุดวิกฤตใหม่', why: '', spans: [[Math.max(0, mid - 10), mid + 10]], basis: 'user' }); saveEdits(); draw(); showForm({ kind: 'crit', i: m.critical.length - 1, s: 0 }); };
@@ -282,7 +243,7 @@ $('addFert').onclick = function () { const m = S.model; m.ferts.push({ dap: Math
 $('btnReset').onclick = function () {
   if (!confirm('กลับเป็นค่าเดิมของพืชนี้ทั้งหมด (ลบการแก้ไขที่บันทึกไว้)?')) return;
   try { localStorage.removeItem('cca:edit:' + S.crop); } catch (e) { /* ignore */ }
-  const edit = S.edit; S.model = buildModel(S.crop, S.date); S.cur = null; draw(); S.edit = edit; $('detail').innerHTML = '<div class="muted">คืนค่าเดิมแล้ว</div>';
+  const edit = S.edit; S.model = buildModel(S.crop, S.date, S.climateAll ? S.climateAll.rows : null); S.stageEdited = false; S.cur = null; draw(); S.edit = edit; $('detail').innerHTML = '<div class="muted">คืนค่าเดิมแล้ว</div>';
 };
 
 // ── เลือกข้อมูลที่แสดง ──

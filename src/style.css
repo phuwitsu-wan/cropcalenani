@@ -54,3 +54,7 @@ body.editing #svgwrap svg{touch-action:pan-y}
 .form .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .form .dt{font-weight:400;color:#5d7d81;font-size:13px}
 .form .del{margin-top:10px;border-color:#e5473f;color:#b3261e}
+
+.crop .ic{display:block;font-size:34px;line-height:40px;margin:0 auto 4px;height:40px}
+.crop .ic svg{display:inline-block}
+svg.ic{margin:0 auto 4px;height:40px}

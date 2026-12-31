@@ -39,14 +39,49 @@ function spansFromStages(stages, keys) {
   return out.map(function (r) { return [stages[r.first].from, stages[r.last].to]; });
 }
 
-export function buildModel(cropId, startStr) {
+const FALLBACK_RATE = 12;
+function gddOfDay(row, crop) {
+  if (!row || row.none || row.tmax === undefined || row.tmax === null) return null;
+  const tmax = Math.min(row.tmax, crop.tcap), tmin = Math.max(row.tmin, crop.tbase);
+  if (tmax <= crop.tbase) return 0;
+  const g = (tmax + tmin) / 2 - crop.tbase;
+  return g > 0 ? g : 0;
+}
+// วันที่ (นับจากวันปลูก) ที่ GDD สะสมถึงเป้าหมาย ตามตรรกะเดียวกับแอปเดิม (agronomy.js: dateAtGdd)
+function gddDays(crop, rows) {
+  const cum = []; let c = 0; const daily = [];
+  for (let i = 0; i < rows.length; i++) { const g = gddOfDay(rows[i], crop); if (g === null) break; c += g; cum.push(c); daily.push(g); }
+  if (cum.length < 14) return null;
+  const n = Math.min(14, daily.length); let sum = 0; for (let i = daily.length - n; i < daily.length; i++) sum += daily[i];
+  const rate = sum / n > 1 ? sum / n : FALLBACK_RATE;
+  return function (target) {
+    for (let i = 0; i < cum.length; i++) if (cum[i] >= target) return i;
+    return cum.length - 1 + Math.ceil((target - cum[cum.length - 1]) / rate);
+  };
+}
+
+export function buildModel(cropId, startStr, climateRows) {
   const crop = CROPS[cropId];
-  const total = crop.cycleDays;
+  let total = crop.cycleDays;
+  let basis = 'dap';
+  const raw = crop.stages.map(function (s) { return s.dap; });
+  const lastG = crop.stages[crop.stages.length - 1].gdd || 0;
+  if (climateRows && !crop.perennial && crop.stageMode !== 'month' && lastG > 0) {
+    const dayAt = gddDays(crop, climateRows);
+    if (dayAt) {
+      basis = 'gdd';
+      let prev = -1;
+      crop.stages.forEach(function (s, i) { let d = s.gdd ? dayAt(s.gdd) : 0; if (i === 0) d = 0; if (d <= prev) d = prev + 1; raw[i] = d; prev = d; });
+      const tail = crop.cycleDays - crop.stages[crop.stages.length - 1].dap;
+      total = Math.round(Math.max(crop.cycleDays * 0.65, Math.min(crop.cycleDays * 1.5, raw[raw.length - 1] + tail)));
+      if (raw[raw.length - 1] >= total) total = raw[raw.length - 1] + Math.max(5, tail);
+    }
+  }
   const stages = crop.stages.map(function (s, i) {
     const n = crop.stages[i + 1];
     const ic = IMG_CROP[cropId] || cropId;
     const im = PLANT_IMG[ic] && PLANT_IMG[ic][s.key];
-    return { key: s.key, name: s.name.replace(/\s*\(.*?\)\s*$/, ''), from: s.dap, to: n ? n.dap : total, kc: s.kc, img: im ? ic + '-' + im : null };
+    return { key: s.key, name: s.name.replace(/\s*\(.*?\)\s*$/, ''), from: raw[i], to: n ? raw[i + 1] : total, kc: s.kc, gdd: s.gdd, img: im ? ic + '-' + im : null };
   });
 
   // ปุ๋ย: dap หรืออิงระยะ (ทุเรียน)
@@ -79,7 +114,9 @@ export function buildModel(cropId, startStr) {
     return Object.assign({}, c, { spans: spans });
   });
 
-  return { id: cropId, crop: crop, name: SHORT[cropId] || crop.name, start: startStr, total: total, stages: stages, ferts: ferts, pests: pests, pestFromRules: pestFromRules, rules: rules, critical: critical, form: FORM[cropId] };
+  // เส้นธาตุอาหารอิงแผนปุ๋ยตั้งต้น (ไม่ขยับตามเมื่อผู้ใช้เลื่อนแถบปุ๋ย)
+  const nutSrc = ferts.map(function (f) { return { dap: f.dap, win: f.win, npk: f.npk }; });
+  return { id: cropId, crop: crop, basis: basis, nutSrc: nutSrc, name: SHORT[cropId] || crop.name, start: startStr, total: total, stages: stages, ferts: ferts, pests: pests, pestFromRules: pestFromRules, rules: rules, critical: critical, form: FORM[cropId] };
 }
 
 export function stageAt(m, day) {
@@ -113,7 +150,7 @@ export function nutrientCurves(m) {
   for (let d = 0; d <= m.total; d++) {
     ['n', 'p', 'k'].forEach(function (k) {
       let v = 0;
-      m.ferts.forEach(function (f) {
+      m.nutSrc.forEach(function (f) {
         const sg = Math.max(5, f.win / 1.5);
         v += (f.npk[k] / 46) * Math.exp(-Math.pow(d - f.dap, 2) / (2 * sg * sg));
       });
@@ -124,9 +161,9 @@ export function nutrientCurves(m) {
 }
 
 // ── การแก้ไขโดยผู้ใช้ (เลื่อน/ปรับ/แก้ข้อความ) เก็บเป็นส่วนต่างของโมเดล ──
-export function snapshotEdits(m) {
+export function snapshotEdits(m, stagesEdited) {
   return {
-    v: 1,
+    v: 1, stagesEdited: !!stagesEdited,
     stages: m.stages.map(function (s) { return { from: s.from, name: s.name }; }),
     critical: m.critical.map(function (c) { return { label: c.label, why: c.why, spans: c.spans.map(function (x) { return x.slice(); }), basis: c.basis, ref: c.ref }; }),
     ferts: m.ferts.map(function (f) { return { dap: f.dap, win: f.win, when: f.when, formula: f.formula, rate: f.rate, method: f.method, alt: f.alt, soilNote: f.soilNote, npk: f.npk }; }),
@@ -135,7 +172,7 @@ export function snapshotEdits(m) {
 }
 export function applyEdits(m, ed) {
   if (!ed || ed.v !== 1 || ed.stages.length !== m.stages.length || ed.pests.length !== m.pests.length) return false;
-  ed.stages.forEach(function (e, i) { m.stages[i].from = e.from; m.stages[i].name = e.name; if (i > 0) m.stages[i - 1].to = e.from; });
+  ed.stages.forEach(function (e, i) { m.stages[i].name = e.name; if (ed.stagesEdited && e.from < m.total) { m.stages[i].from = e.from; if (i > 0) m.stages[i - 1].to = e.from; } });
   m.critical = ed.critical.map(function (c) { return Object.assign({}, c); });
   m.ferts = ed.ferts.map(function (f) { return Object.assign({}, f); });
   ed.pests.forEach(function (e, i) { m.pests[i].name = e.name; m.pests[i].spans = e.spans; });
