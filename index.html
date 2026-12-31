@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="th" translate="no">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="google" content="notranslate" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#2bb5b8" />
+  <title>ปฏิทินเพาะปลูกแอนิเมชัน · อารักขาพืช เพชรบูรณ์</title>
+  <link rel="icon" href="/favicon.png" />
+</head>
+<body>
+  <div id="app">
+    <header class="top" id="topbar">
+      <h1>ปฏิทินเพาะปลูกเท่าทันภูมิอากาศ</h1>
+      <p>เลือกพืชและวันที่ปลูก แล้วดูแอนิเมชันช่วงเฝ้าระวังศัตรูพืช การจัดการปุ๋ย น้ำ และจุดวิกฤตตลอดฤดู</p>
+    </header>
+
+    <section class="card" id="form">
+      <div class="step"><b>1</b> อยากปลูกอะไร</div>
+      <div class="crops" id="crops"></div>
+
+      <div class="grid2">
+        <div>
+          <div class="step"><b>2</b> จะ<span id="dateLabel">ปลูก</span>วันไหน</div>
+          <input type="date" id="date" />
+          <div class="hint" id="dateHint"></div>
+        </div>
+        <div>
+          <div class="step"><b>3</b> แปลงอยู่ที่ไหน <small>(ใช้ดูความเสี่ยงตามอากาศ)</small></div>
+          <div class="row">
+            <button type="button" class="btn ghost" id="btnMap">เลือกบนแผนที่</button>
+            <button type="button" class="btn ghost" id="btnGps">ใช้ตำแหน่งปัจจุบัน</button>
+          </div>
+          <div class="hint" id="place">ยังไม่ได้เลือกตำแหน่ง</div>
+        </div>
+      </div>
+
+      <div class="row wrap">
+        <span class="hint">เลือกข้อมูลที่จะแสดงและแก้ไขแถบได้หลังสร้างปฏิทิน</span>
+        <button type="button" class="btn primary" id="btnGo">สร้างปฏิทินแอนิเมชัน</button>
+      </div>
+    </section>
+
+    <section class="card stage" id="stage" hidden>
+      <div class="ctl">
+        <button type="button" class="btn primary" id="btnPlay">เล่น</button>
+        <input type="range" id="scrub" min="0" max="1000" value="0" aria-label="ตำแหน่งเวลา" />
+        <select id="speed" aria-label="ความเร็ว"><option value="0.5">ช้า</option><option value="1" selected>ปกติ</option><option value="2">เร็ว</option></select>
+        <button type="button" class="btn ghost" id="btnEdit">โหมดแก้ไขแถบ</button>
+        <button type="button" class="btn ghost" id="btnPng">บันทึกเป็นภาพ PNG</button>
+      </div>
+      <details class="sel" id="selpanel"><summary>เลือกข้อมูลที่แสดงในปฏิทิน</summary><div id="selbody"></div></details>
+      <div class="editbar" id="editbar" hidden>
+        <b>โหมดแก้ไข:</b> ลากแถบเพื่อเลื่อน · ลากที่ขอบแถบเพื่อปรับช่วง · ลากเส้นแบ่งระยะเพื่อปรับวัน · แตะแถบเพื่อแก้ไขชื่อ/ตัวเลข
+        <span class="row"><button type="button" class="btn ghost" id="addCrit">+ จุดวิกฤต</button><button type="button" class="btn ghost" id="addFert">+ การใส่ปุ๋ย</button><button type="button" class="btn ghost" id="btnReset">รีเซ็ตการแก้ไข</button></span>
+      </div>
+      <div class="now" id="now"></div>
+      <div id="svgwrap"></div>
+      <div class="detail" id="detail"><div class="muted">แตะที่แถบในภาพ (ระยะ ปุ๋ย จุดวิกฤต ศัตรูพืช) เพื่อดูรายละเอียดและสารที่ใช้ได้</div></div>
+      <div class="status" id="status"></div>
+    </section>
+  </div>
+
+  <div class="modal" id="modal" hidden>
+    <div class="box">
+      <div class="mhead"><b>แตะบนแผนที่เพื่อเลือกตำแหน่งแปลง</b><button type="button" class="btn ghost" id="mClose">ปิด</button></div>
+      <div id="map"></div>
+      <div class="row"><span class="hint" id="mInfo">ยังไม่ได้เลือก</span><button type="button" class="btn primary" id="mOk" disabled>ใช้ตำแหน่งนี้</button></div>
+    </div>
+  </div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
