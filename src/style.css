@@ -58,3 +58,12 @@ body.editing #svgwrap svg{touch-action:pan-y}
 .crop .ic{display:block;font-size:34px;line-height:40px;margin:0 auto 4px;height:40px}
 .crop .ic svg{display:inline-block}
 svg.ic{margin:0 auto 4px;height:40px}
+
+.mlab{display:flex;flex-direction:column;gap:3px;font-size:13px;color:#456}
+.mlab select,.xy select,.xy input,.addp select,.addp input{font:inherit;padding:7px 8px;border:1px solid #b9d3d3;border-radius:8px;background:#fff}
+.xy{margin-top:8px}.xy input{width:120px}.xy select{max-width:100%}
+.addp{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.addp .btn{padding:7px 12px}
+.mini.del{color:#c0392b;margin-left:4px}
+
+.mlab{flex:1;min-width:150px}

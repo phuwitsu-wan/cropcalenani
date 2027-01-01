@@ -6,10 +6,10 @@ import { CRITICAL } from './data/criticalPoints.js';
 import { SCOUT_TARGETS } from './data/scoutTargets.js';
 const RULE_ALIAS = { avocadoLight: 'avocado', avocadoHeavy: 'avocado', macadamia: 'avocado' };
 
-export const CROP_IDS = ['rice', 'ricePhoto', 'maize', 'cassava', 'chili', 'durian', 'mungbean', 'sugarcane', 'garlic', 'cabbage', 'macadamia', 'mangoGreen', 'mangoRipe', 'avocadoLight', 'avocado', 'avocadoHeavy', 'guava'];
-export const FORM = { rice: 'grass', ricePhoto: 'grass', maize: 'grass', sugarcane: 'grass', cassava: 'bush', chili: 'bush', mungbean: 'bush', garlic: 'bulb', cabbage: 'head', durian: 'tree', macadamia: 'tree', mangoGreen: 'tree', mangoRipe: 'tree', avocadoLight: 'tree', avocado: 'tree', avocadoHeavy: 'tree', guava: 'tree' };
+export const CROP_IDS = ['rice', 'ricePhoto', 'maize', 'cassava', 'chili', 'durian', 'mungbean', 'sugarcane', 'garlic', 'cabbage', 'macadamia', 'mangoGreen', 'mangoRipe', 'avocadoLight', 'avocado', 'avocadoHeavy', 'guava', 'tamarind'];
+export const FORM = { rice: 'grass', ricePhoto: 'grass', maize: 'grass', sugarcane: 'grass', cassava: 'bush', chili: 'bush', mungbean: 'bush', garlic: 'bulb', cabbage: 'head', durian: 'tree', macadamia: 'tree', mangoGreen: 'tree', mangoRipe: 'tree', avocadoLight: 'tree', avocado: 'tree', avocadoHeavy: 'tree', guava: 'tree', tamarind: 'tree' };
 // ภาพต้นพืชแต่ละระยะ (ตัดจากแผ่นภาพที่แนบ 8 ระยะ/พืช) : รหัสระยะ -> ลำดับภาพ 1-8
-export const IMG_CROP = { ricePhoto: 'rice' };
+export const IMG_CROP = { ricePhoto: 'rice', avocadoLight: 'avocado', avocadoHeavy: 'avocado' };
 export const PLANT_IMG = {
   rice: { seedling: 2, tillering: 4, booting: 5, flowering: 6, ripening: 7, mature: 8 },
   maize: { ve: 1, v4: 2, v8: 3, vt: 5, r1: 6, r4: 7, r6: 8 },
@@ -18,9 +18,15 @@ export const PLANT_IMG = {
   mungbean: { germ: 2, leaf: 4, branch: 5, flower: 6, pod: 7, seed: 7, harvest: 8 },
   sugarcane: { plantgerm: 1, tiller: 4, elongation: 6, sugar: 7, preharvest: 8 },
   cabbage: { estab: 2, veg: 3, cup: 4, head: 7, mature: 8 },
-  durian: { prep: 2, leaf12: 3, leaf3: 3, bud1: 4, bud2: 4, bud3: 4, bloom: 5, set: 5, quail: 6, egg: 6, can: 7, fill: 7, ripe: 8 }
+  durian: { prep: 2, leaf12: 3, leaf3: 3, bud1: 4, bud2: 4, bud3: 4, bloom: 5, set: 5, quail: 6, egg: 6, can: 7, fill: 7, ripe: 8 },
+  avocado: { recover: 2, flush: 3, mature: 3, induce: 4, bloom: 5, set: 6, expand: 7, harvest: 8 },
+  macadamia: { recover: 2, flush: 3, mature: 3, induce: 4, bloom: 5, set: 6, expand: 7, harvest: 8 },
+  tamarind: { recover: 2, flush: 4, youngpod: 6, storing: 7, earlyharvest: 8, expand: 8, harvest: 1 },
+  mangoGreen: { recover: 2, store: 4, bloom: 5, set: 6, greenpick: 8 },
+  mangoRipe: { recover: 2, store: 4, bloom: 5, set: 6, develop: 7, mature: 8 },
+  guava: { recover: 2, flush: 3, bloom: 5, set: 6, expand: 7, harvest: 8 }
 };
-export const SHORT = { rice: 'ข้าว (ไม่ไวแสง)', ricePhoto: 'ข้าว (ไวแสง)', maize: 'ข้าวโพดเลี้ยงสัตว์', cassava: 'มันสำปะหลัง', chili: 'พริก', durian: 'ทุเรียน', mungbean: 'ถั่วเขียว', sugarcane: 'อ้อย', garlic: 'กระเทียม', cabbage: 'กะหล่ำปลี', macadamia: 'มะคาเดเมีย', mangoGreen: 'มะม่วงกินผลดิบ', mangoRipe: 'มะม่วงกินผลสุก', avocadoLight: 'อะโวคาโด (พันธุ์เบา)', avocado: 'อะโวคาโด (พันธุ์กลาง)', avocadoHeavy: 'อะโวคาโด (พันธุ์หนัก)', guava: 'ฝรั่ง' };
+export const SHORT = { rice: 'ข้าว (ไม่ไวแสง)', ricePhoto: 'ข้าว (ไวแสง)', maize: 'ข้าวโพดเลี้ยงสัตว์', cassava: 'มันสำปะหลัง', chili: 'พริก', durian: 'ทุเรียน', mungbean: 'ถั่วเขียว', sugarcane: 'อ้อย', garlic: 'กระเทียม', cabbage: 'กะหล่ำปลี', macadamia: 'มะคาเดเมีย', mangoGreen: 'มะม่วงกินผลดิบ', mangoRipe: 'มะม่วงกินผลสุก', avocadoLight: 'อะโวคาโด (พันธุ์เบา)', avocado: 'อะโวคาโด (พันธุ์กลาง)', avocadoHeavy: 'อะโวคาโด (พันธุ์หนัก)', guava: 'ฝรั่ง', tamarind: 'มะขามหวาน' };
 
 export function parseNPK(text) {
   const out = { n: 0, p: 0, k: 0 };
@@ -186,4 +192,30 @@ export function applyEdits(m, ed) {
   m.ferts = ed.ferts.map(function (f) { return Object.assign({}, f); });
   ed.pests.forEach(function (e, i) { m.pests[i].name = e.name; m.pests[i].spans = e.spans; });
   return true;
+}
+
+// รายการโรค/แมลงทั้งหมดที่เกี่ยวข้องกับพืชนั้น (จาก PEST_GUIDE + ตารางสำรวจ + กฎเตือน) ให้ผู้ใช้เลือกเพิ่มเอง
+export function pestCatalog(cropId) {
+  const out = [], seen = {};
+  const norm = function (n) { return n.replace(/\s*\(.*?\)\s*/g, ' ').replace(/\s+/g, '').toLowerCase(); };
+  const add = function (o) { const k = norm(o.name); if (!seen[k]) { seen[k] = 1; out.push(o); } };
+  (PEST_GUIDE[cropId] || []).forEach(function (p) {
+    add({ name: p.name.replace(/\s*\(.*?\)\s*/g, ' ').trim(), kind: p.type === 'โรค' ? 'disease' : 'pest', keys: p.stageKeys || [], cond: p.cond, watch: p.watch, manage: p.manage, chem: (p.chem || []).map(function (c) { return (c.g ? '[กลุ่ม ' + c.g + '] ' : '') + c.t; }) });
+  });
+  (SCOUT_TARGETS[cropId] || []).forEach(function (t) {
+    const nm = cropId === 'macadamia' ? t.name.replace('/แมลงวันผลไม้', '') : t.name;
+    add({ name: nm, kind: t.type === 'disease' ? 'disease' : 'pest', keys: t.stages || [], cond: t.ett, watch: t.method, manage: '', chem: [] });
+  });
+  const rc = RULE_ALIAS[cropId] || cropId;
+  ALERT_RULES.filter(function (r) { return r.crop === rc; }).forEach(function (r) {
+    add({ name: r.name, kind: r.kind === 'disease' ? 'disease' : 'pest', keys: r.stages || [], cond: r.risk, watch: (r.act || []).join(' · '), manage: r.rule, chem: r.chem || [] });
+  });
+  return out;
+}
+export function makeCustomPest(m, it) {
+  const all = m.stages.map(function (s) { return s.key; });
+  const keys = it.keys && it.keys.length ? it.keys : all;
+  let spans = spansFromStages(m.stages, keys);
+  if (!spans.length) spans = [[0, m.total]];
+  return { name: it.name, kind: it.kind, spans: spans, cond: it.cond || '', watch: it.watch || '', manage: it.manage || '', chem: it.chem || [], custom: true };
 }

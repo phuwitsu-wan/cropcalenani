@@ -24,8 +24,14 @@
 
       <div class="grid2">
         <div>
-          <div class="step"><b>2</b> จะ<span id="dateLabel">ปลูก</span>วันไหน</div>
+          <div class="step"><b>2</b> <span id="dateLabel">จะปลูกวันไหน</span></div>
           <input type="date" id="date" />
+          <div id="orchUi" hidden>
+            <div class="row wrap">
+              <label class="mlab">เดือนเก็บเกี่ยว <select id="mHarv"></select></label>
+              <label class="mlab">เดือนตัดแต่งกิ่ง/เริ่มรอบ <select id="mPrune"></select></label>
+            </div>
+          </div>
           <div class="hint" id="dateHint"></div>
         </div>
         <div>
@@ -33,6 +39,11 @@
           <div class="row">
             <button type="button" class="btn ghost" id="btnMap">เลือกบนแผนที่</button>
             <button type="button" class="btn ghost" id="btnGps">ใช้ตำแหน่งปัจจุบัน</button>
+          </div>
+          <div class="row wrap xy">
+            <select id="xyMode"><option value="ll">พิกัดภูมิศาสตร์ (X=ลองจิจูด, Y=ละติจูด)</option><option value="utm47">UTM โซน 47N (X=E, Y=N)</option><option value="utm48">UTM โซน 48N (X=E, Y=N)</option></select>
+            <input type="number" id="xyX" step="any" placeholder="X" /><input type="number" id="xyY" step="any" placeholder="Y" />
+            <button type="button" class="btn ghost" id="btnXY">ใช้พิกัดนี้</button>
           </div>
           <div class="hint" id="place">ยังไม่ได้เลือกตำแหน่ง</div>
         </div>
