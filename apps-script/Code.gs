@@ -3,7 +3,7 @@
  * ติดตั้ง: เปิด Google Sheet → ส่วนขยาย → Apps Script → วางโค้ดนี้ → ตั้ง TOKEN → Deploy เป็น Web app
  * (Execute as: Me, Who has access: Anyone) แล้วนำ URL ที่ลงท้าย /exec ไปใส่ VITE_LOG_URL
  */
-var TOKEN = 'เปลี่ยนเป็นรหัสที่คุณตั้งเอง';   // ต้องตรงกับ VITE_LOG_TOKEN
+var TOKEN = '123456';   // ต้องตรงกับ VITE_LOG_TOKEN
 var SHEET = 'log';
 var HEAD = ['เวลา', 'รหัสพืช', 'พืช', 'วันเริ่ม/รอบ', 'ฐานคำนวณระยะ', 'ละติจูด', 'ลองจิจูด', 'สถานที่', 'session', 'ฝังในเว็บ', 'มาจากเว็บ'];
 
