@@ -5,6 +5,7 @@ import { CROPS } from './data/crops.js';
 import { CROP_IDS, SHORT, FORM, pestCatalog, makeCustomPest, buildModel, stageAt, snapshotEdits, applyEdits, parseNPK } from './model.js';
 import { render, W, thaiDate, addDays, esc } from './render.js';
 import { loadClimate, mockClimate } from './climate.js';
+import { logUsage } from './log.js';
 
 const $ = function (id) { return document.getElementById(id); };
 const qs = new URLSearchParams(location.search);
@@ -159,6 +160,7 @@ async function generate() {
   } else note = 'ยังไม่ได้เลือกตำแหน่งแปลง ระยะพืชจึงนับตามจำนวนวันหลังปลูก และไม่แสดงความเสี่ยงตามอากาศ';
   const rows = S.climateAll ? S.climateAll.rows : null;
   S.model = buildModel(S.crop, S.date, rows);
+  logUsage({ crop: S.crop, cropName: SHORT[S.crop], start: S.date, basis: S.model.basis, lat: S.lat, lon: S.lon, place: S.place, mock: S.mock });
   S.model.basePests = S.model.pests.length;
   S.custom = lsGet('cust:' + S.crop, []);
   S.custom.forEach(function (it) { S.model.pests.push(makeCustomPest(S.model, it)); });
