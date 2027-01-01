@@ -201,7 +201,7 @@ export function render(model, opts) {
   if (SH.fert && m.ferts.length) {
   const fe = m.ferts.map(function (f, i) {
     const lab = fit('ปุ๋ย ' + String(f.formula || '').replace(/\s*\(.*$/, '') + (f.rate && f.rate !== '-' ? ' · ' + f.rate : ''), 13, 330);
-    return { f: f, i: i, x: X(f.dap) - 6, w: tw(lab, 13) + 14, lab: lab };
+    return { f: f, i: i, x: Math.min(X(f.dap) - 6, X1 - tw(lab, 13) - 24), w: tw(lab, 13) + 14, lab: lab };
   });
   const nl = packLanes(fe, 6);
   const feY = y, feH = Math.max(46, nl * 26 + 10);
@@ -209,10 +209,10 @@ export function render(model, opts) {
   body += '<rect x="' + X0 + '" y="' + feY + '" width="' + (X1 - X0) + '" height="' + feH + '" fill="#fff8ee" stroke="#f3dcb8"/>';
   fe.forEach(function (e) { const yy = feY + 6 + e.lane * 26; body += '<line x1="' + X(e.f.dap) + '" x2="' + X(e.f.dap) + '" y1="' + feY + '" y2="' + (yy + 10) + '" stroke="#e6892b" stroke-width="2"/>'; });
   fe.forEach(function (e) {
-    const id = 'f' + e.i, f = e.f, yy = feY + 6 + e.lane * 26;
+    const id = 'f' + e.i, f = e.f, yy = feY + 6 + e.lane * 26, lx0 = X(f.dap) + 9 + e.w > X1 ? X(f.dap) - 9 - e.w : X(f.dap) + 9;
     items[id] = { title: 'การใส่ปุ๋ย: ' + (f.when || f.formula), rows: [['วันที่โดยประมาณ', 'อายุ ' + f.dap + ' วัน (' + thaiDate(addDays(startStr, Math.min(total, Math.max(0, f.dap)))) + ')'], ['สูตรหลัก', f.formula + (f.rate ? ' · ' + f.rate : '')], ['สูตรทางเลือก', f.alt], ['วิธีใส่', f.method], ['ปรับตามดิน/ใบ', f.soilNote]] };
     body += '<g class="hit" ' + hitA(id, 'fert', e.i) + '><circle cx="' + X(f.dap) + '" cy="' + (yy + 11) + '" r="6" fill="#e6892b" stroke="#fff" stroke-width="2"/>' +
-      '<rect x="' + (X(f.dap) + 9) + '" y="' + (yy + 1) + '" width="' + (e.w) + '" height="21" rx="6" fill="#fff" stroke="#e6b37a"/>' + txt(X(f.dap) + 16, yy + 16, e.lab, 13, '#7a4a12', 'font-weight="600"') + '</g>';
+      '<rect x="' + lx0 + '" y="' + (yy + 1) + '" width="' + (e.w) + '" height="21" rx="6" fill="#fff" stroke="#e6b37a"/>' + txt(lx0 + 7, yy + 16, e.lab, 13, '#7a4a12', 'font-weight="600"') + '</g>';
     if (edit) body += '<rect class="hm" data-kind="fert" data-i="' + e.i + '" data-h="m" x="' + (X(f.dap) - 8) + '" y="' + (yy - 2) + '" width="' + (e.w + 18) + '" height="26" fill="transparent"/>';
   });
   y = feY + feH + 8;
@@ -309,8 +309,8 @@ export function render(model, opts) {
   body += txt(22, foot + 32, 'จัดทำโดย สำนักงานเกษตรจังหวัดเพชรบูรณ์ · กลุ่มอารักขาพืช', 12, '#5b7479');
   const H = foot + 48 + 14;
 
-  const title = 'ปฏิทินการปลูก' + m.name + ' เริ่มปลูก ' + thaiDate(startStr);
-  const sub = (opts.place ? 'พื้นที่: ' + opts.place + ' · ' : '') + 'ระยะเวลา ' + total + ' วัน · เก็บเกี่ยว/สิ้นสุดรอบ ประมาณ ' + thaiDate(addDays(startStr, total)) + ' · ' + (m.basis === 'gdd' ? 'ระยะคำนวณตามหน่วยความร้อนสะสม (GDD)' : 'ระยะตามจำนวนวันหลังปลูก');
+  const title = 'ปฏิทินการปลูก' + m.name + (m.crop.perennial ? ' เริ่มรอบการผลิต ' : ' เริ่มปลูก ') + thaiDate(startStr);
+  const sub = (opts.place ? 'พื้นที่: ' + opts.place + ' · ' : '') + 'ระยะเวลา ' + total + ' วัน · เก็บเกี่ยว/สิ้นสุดรอบ ประมาณ ' + thaiDate(addDays(startStr, total)) + ' · ' + (m.basis === 'gdd' ? 'ระยะคำนวณตามหน่วยความร้อนสะสม (GDD)' : (m.crop.perennial ? 'ระยะนับจากวันเริ่มรอบการผลิต' : 'ระยะตามจำนวนวันหลังปลูก'));
   const svg = '<svg xmlns="http://www.w3.org/2000/svg" id="infog" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" font-family="' + FONT + '">' +
     '<defs><clipPath id="rv"><rect id="rvRect" x="0" y="0" width="' + (opts.reveal === undefined ? W : opts.reveal) + '" height="' + H + '"/></clipPath></defs>' +
     '<rect x="0" y="0" width="' + W + '" height="' + H + '" rx="26" fill="#2bb5b8"/>' +

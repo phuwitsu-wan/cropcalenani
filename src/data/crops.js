@@ -459,7 +459,24 @@ function avocadoTasks(p, m) {
       { id: 'mgn-p2', type: 'prune', title: 'ห่อผลเพื่อผิวผลสวย', trigger: { by: 'month', value: 1, day: 25 }, detail: 'ห่อเมื่อผลอายุ 40–50 วัน ช่วยให้ผิวผลเขียวนวลและกันหนอนเจาะผล' },
       { id: 'mgn-h', type: 'harvest', title: 'เก็บเกี่ยวผลขนาดเก็บดิบ', trigger: { by: 'month', value: 2, day: 20 }, repeatDays: 10, detail: 'เขียวเสวยเก็บดิบเร็วกว่าพันธุ์เก็บสุก ใช้เวลาหลังดอกบานน้อยกว่า ปรับตามขนาดผลและความกรอบ · เก็บเมื่อผลเต็มขนาดแต่เนื้อยังกรอบ ใช้ตะกร้อมีถุงรอง ห้ามให้ผลตกกระแทก' }
     ]
-  }
+  },
+
+  /* ═══════════ ฝรั่ง (เพิ่มในปฏิทินแอนิเมชัน) ═══════════
+     ไม่มีในแอป v18 : ช่วงวันนับจากวันตัดแต่งกิ่งเป็นการประเมินเบื้องต้นจากเอกสารเผยแพร่ทั่วไป (ฝรั่งกิมจู/แป้นสีทอง) ต้องให้นักวิชาการตรวจทาน */
+  guava: {
+    id: 'guava', orchard: { harvestMonth: 6, pruneMonth: 1 }, name: 'ฝรั่ง (ให้ผลแล้ว)', emoji: '\u{1F350}', group: 'perennial',
+    perennial: true, tbase: 15, tcap: 36, cycleDays: 210, stageMode: 'dap',
+    anchorLabel: 'วันเริ่มรอบการผลิต (วันตัดแต่งกิ่งบังคับออกดอก)',
+    stages: [
+      { key: 'recover', name: 'ตัดแต่งกิ่ง ฟื้นต้น', gdd: 0, dap: 0, kc: 0.70 },
+      { key: 'flush', name: 'แตกกิ่งใบใหม่', gdd: 200, dap: 15, kc: 0.80 },
+      { key: 'bloom', name: 'ออกดอก', gdd: 600, dap: 50, kc: 0.90 },
+      { key: 'set', name: 'ติดผลอ่อน ห่อผล', gdd: 800, dap: 70, kc: 1.00 },
+      { key: 'expand', name: 'พัฒนาผล', gdd: 1100, dap: 100, kc: 1.00 },
+      { key: 'harvest', name: 'ผลแก่ เก็บเกี่ยว', gdd: 1800, dap: 170, kc: 0.90 }
+    ],
+    tasks: []
+  },
 };
 
 export const CROP_LIST = Object.keys(CROPS).map(function (k) { return CROPS[k]; });

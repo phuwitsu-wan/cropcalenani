@@ -41,3 +41,24 @@ export const CRITICAL = {
     { stages: ['cup', 'head'], label: 'เริ่มห่อปลี–ห่อปลีแน่น', why: 'ขาดน้ำสลับได้น้ำมากทำให้ปลีแตกร้าว', basis: 'ref', ref: 'งาน cb-w1' }
   ]
 };
+
+const AV_CRIT = [
+  { stages: ['induce'], label: 'ชักนำดอก (งดน้ำ)', why: 'ต้องงดน้ำให้ใบแก่ก่อนจึงออกดอก ถ้าได้น้ำ/ฝนมากจะแตกใบอ่อนแทน', basis: 'ref', ref: 'งานชักนำดอก (avocadoTasks)' },
+  { stages: ['bloom', 'set'], label: 'ดอกบาน–ติดผลอ่อน', why: 'เพลี้ยไฟและฝนชุกทำให้ดอกร่วง ผลไม่ติด ต้องให้น้ำสม่ำเสมอ', basis: 'ref', ref: 'งาน scoutBloom' },
+  { stages: ['expand'], label: 'พัฒนาผล', why: 'ระวังโรคแอนแทรคโนสและผลร่วงจากเครียดน้ำ/ร้อน', basis: 'ref', ref: 'กฎ av2, av4' }
+];
+const MG_CRIT = [
+  { stages: ['store'], label: 'สะสมอาหาร สร้างตาดอก', why: 'งดน้ำและงดไนโตรเจนสูงเพื่อให้ออกดอก', basis: 'ref', ref: 'งานงดน้ำกระตุ้นดอก' },
+  { stages: ['bloom'], label: 'แทงช่อดอก–ดอกบาน', why: 'เพลี้ยจักจั่นและเพลี้ยไฟทำให้ดอกร่วง ฝนช่วงดอกบานทำให้ติดผลน้อย', basis: 'ref', ref: 'งาน scout ช่อดอก' }
+];
+CRITICAL.avocado = AV_CRIT; CRITICAL.avocadoLight = AV_CRIT; CRITICAL.avocadoHeavy = AV_CRIT;
+CRITICAL.macadamia = [
+  { stages: ['induce', 'bloom'], label: 'ชักนำดอก–ดอกบาน', why: 'ป้องกันแมลงโดยไม่ทำร้ายแมลงผสมเกสร ฝนชุกช่วงดอกบานทำให้ติดผลน้อย', basis: 'ref', ref: 'งาน mc-sp1' },
+  { stages: ['set', 'expand'], label: 'ติดผล–สะสมน้ำมัน', why: 'ระวังหนอนเจาะผล กระรอก/กระแต และขาดน้ำช่วงสร้างน้ำมันในเมล็ด', basis: 'ref', ref: 'งาน mc-s2' }
+];
+CRITICAL.mangoRipe = MG_CRIT.concat([{ stages: ['develop', 'mature'], label: 'ผลโต–ใกล้เก็บเกี่ยว', why: 'ห่อผล ระวังแมลงวันผลไม้และแอนแทรคโนสที่ผล', basis: 'ref', ref: 'งาน mg-p2, mg-s3' }]);
+CRITICAL.mangoGreen = MG_CRIT.concat([{ stages: ['set', 'greenpick'], label: 'ติดผล–ผลเก็บดิบ', why: 'ผิวผลเป็นตัวกำหนดราคา ต้องคุมเพลี้ยไฟ เพลี้ยแป้ง และห่อผล', basis: 'ref', ref: 'งาน mgn-s3, mgn-p2' }]);
+CRITICAL.guava = [
+  { stages: ['bloom', 'set'], label: 'ออกดอก–ติดผลอ่อน', why: 'ขาดน้ำหรือฝนชุกทำให้ดอกร่วง ผลไม่ติด ห่อผลให้ทันเพื่อกันแมลงวันผลไม้', basis: 'draft' },
+  { stages: ['expand'], label: 'พัฒนาผล', why: 'ให้น้ำสม่ำเสมอ ระวังโรคแอนแทรคโนสและผลเน่า', basis: 'draft' }
+];

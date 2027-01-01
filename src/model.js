@@ -3,9 +3,11 @@ import { PEST_GUIDE } from './data/pestGuide.js';
 import { FERTILIZER_PLAN } from './data/fertilizer.js';
 import { ALERT_RULES } from './data/alertRules.js';
 import { CRITICAL } from './data/criticalPoints.js';
+import { SCOUT_TARGETS } from './data/scoutTargets.js';
+const RULE_ALIAS = { avocadoLight: 'avocado', avocadoHeavy: 'avocado', macadamia: 'avocado' };
 
-export const CROP_IDS = ['rice', 'ricePhoto', 'maize', 'cassava', 'chili', 'durian', 'mungbean', 'sugarcane', 'garlic', 'cabbage'];
-export const FORM = { rice: 'grass', ricePhoto: 'grass', maize: 'grass', sugarcane: 'grass', cassava: 'bush', chili: 'bush', mungbean: 'bush', garlic: 'bulb', cabbage: 'head', durian: 'tree' };
+export const CROP_IDS = ['rice', 'ricePhoto', 'maize', 'cassava', 'chili', 'durian', 'mungbean', 'sugarcane', 'garlic', 'cabbage', 'macadamia', 'mangoGreen', 'mangoRipe', 'avocadoLight', 'avocado', 'avocadoHeavy', 'guava'];
+export const FORM = { rice: 'grass', ricePhoto: 'grass', maize: 'grass', sugarcane: 'grass', cassava: 'bush', chili: 'bush', mungbean: 'bush', garlic: 'bulb', cabbage: 'head', durian: 'tree', macadamia: 'tree', mangoGreen: 'tree', mangoRipe: 'tree', avocadoLight: 'tree', avocado: 'tree', avocadoHeavy: 'tree', guava: 'tree' };
 // ภาพต้นพืชแต่ละระยะ (ตัดจากแผ่นภาพที่แนบ 8 ระยะ/พืช) : รหัสระยะ -> ลำดับภาพ 1-8
 export const IMG_CROP = { ricePhoto: 'rice' };
 export const PLANT_IMG = {
@@ -18,7 +20,7 @@ export const PLANT_IMG = {
   cabbage: { estab: 2, veg: 3, cup: 4, head: 7, mature: 8 },
   durian: { prep: 2, leaf12: 3, leaf3: 3, bud1: 4, bud2: 4, bud3: 4, bloom: 5, set: 5, quail: 6, egg: 6, can: 7, fill: 7, ripe: 8 }
 };
-export const SHORT = { rice: 'ข้าว (ไม่ไวแสง)', ricePhoto: 'ข้าว (ไวแสง)', maize: 'ข้าวโพดเลี้ยงสัตว์', cassava: 'มันสำปะหลัง', chili: 'พริก', durian: 'ทุเรียน', mungbean: 'ถั่วเขียว', sugarcane: 'อ้อย', garlic: 'กระเทียม', cabbage: 'กะหล่ำปลี' };
+export const SHORT = { rice: 'ข้าว (ไม่ไวแสง)', ricePhoto: 'ข้าว (ไวแสง)', maize: 'ข้าวโพดเลี้ยงสัตว์', cassava: 'มันสำปะหลัง', chili: 'พริก', durian: 'ทุเรียน', mungbean: 'ถั่วเขียว', sugarcane: 'อ้อย', garlic: 'กระเทียม', cabbage: 'กะหล่ำปลี', macadamia: 'มะคาเดเมีย', mangoGreen: 'มะม่วงกินผลดิบ', mangoRipe: 'มะม่วงกินผลสุก', avocadoLight: 'อะโวคาโด (พันธุ์เบา)', avocado: 'อะโวคาโด (พันธุ์กลาง)', avocadoHeavy: 'อะโวคาโด (พันธุ์หนัก)', guava: 'ฝรั่ง' };
 
 export function parseNPK(text) {
   const out = { n: 0, p: 0, k: 0 };
@@ -100,10 +102,17 @@ export function buildModel(cropId, startStr, climateRows) {
     return { name: p.name.replace(/\s*\(.*?\)\s*/g, ' ').trim(), kind: p.type === 'โรค' ? 'disease' : 'pest', spans: spansFromStages(stages, p.stageKeys || []), cond: p.cond, watch: p.watch, manage: p.manage, chem: (p.chem || []).map(function (c) { return (c.g ? '[กลุ่ม ' + c.g + '] ' : '') + c.t; }) };
   }).filter(function (p) { return p.spans.length; });
   let pestFromRules = false;
-  const rules = ALERT_RULES.filter(function (r) { return r.crop === cropId && r.type !== 'scout'; });
+  const rcrop = RULE_ALIAS[cropId] || cropId;
+  const rules = ALERT_RULES.filter(function (r) { return r.crop === rcrop && r.type !== 'scout'; });
+  if (!pests.length && SCOUT_TARGETS[cropId]) {
+    pests = SCOUT_TARGETS[cropId].filter(function (t) { return t.stages && t.stages.length; }).map(function (t) {
+      const nm = cropId === 'macadamia' ? t.name.replace('/แมลงวันผลไม้', '') : t.name;
+      return { name: nm, kind: t.type === 'disease' ? 'disease' : 'pest', spans: spansFromStages(stages, t.stages), cond: t.ett, watch: t.method, manage: '', chem: [] };
+    }).filter(function (p) { return p.spans.length; });
+  }
   if (!pests.length) {
     pestFromRules = true;
-    pests = ALERT_RULES.filter(function (r) { return r.crop === cropId; }).map(function (r) {
+    pests = ALERT_RULES.filter(function (r) { return r.crop === rcrop; }).map(function (r) {
       const keys = r.stages || stages.map(function (s) { return s.key; });
       return { name: r.name, kind: r.kind === 'disease' ? 'disease' : 'pest', spans: spansFromStages(stages, keys), cond: r.risk, watch: (r.act || []).join(' · '), manage: r.rule, chem: r.chem || [] };
     }).filter(function (p) { return p.spans.length; });

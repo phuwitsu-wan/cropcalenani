@@ -728,3 +728,15 @@ export function rulesForCrop(cropId, stageKey) {
     return r.stages.indexOf(stageKey) >= 0;
   });
 }
+// ฝรั่ง: เกณฑ์อากาศเบื้องต้น (ประเมินจากหลักการทั่วไป ต้องให้นักวิชาการตรวจทาน)
+ALERT_RULES.push(
+  { id: 'gv1', crop: 'guava', name: 'โรคแอนแทรคโนสฝรั่ง', kind: 'disease', conf: 'M', type: 'days', need: 2, within: 3, stages: ['flush', 'set', 'expand', 'harvest'],
+    cond: { tmean: [24, 32], rhGte: 85, wetGte: 10 }, risk: 'ความชื้นสูงและใบ/ผลเปียกนานกว่า 10 ชั่วโมง', rule: 'เตือนเมื่อเปียกนาน 2 วันใน 3 วัน',
+    act: ['สำรวจผลและใบอ่อนหาแผลบุ๋มสีน้ำตาลดำ', 'เก็บผลและกิ่งที่เป็นโรคออกจากสวน'], chem: [] },
+  { id: 'gv2', crop: 'guava', name: 'แมลงวันผลไม้ฝรั่ง', kind: 'pest', conf: 'M', type: 'days', need: 3, stages: ['set', 'expand', 'harvest'],
+    cond: { tmean: [26, 35], rainGte: 0, dryGte: 2 }, risk: 'อากาศอุ่น ผลโตถึงแก่', rule: 'เตือนเมื่อสภาพเหมาะสม 3 วัน',
+    act: ['ตรวจการห่อผล', 'เก็บผลร่วงทุก 2–3 วัน', 'แขวนกับดักเมทิลยูจินอล'], chem: [] },
+  { id: 'gv3', crop: 'guava', name: 'เพลี้ยไฟ/เพลี้ยแป้งฝรั่ง', kind: 'pest', conf: 'M', type: 'days', need: 5, stages: ['flush', 'bloom', 'set'],
+    cond: { tmean: [28, 36], rhLte: 70, dryGte: 3 }, risk: 'ร้อนแห้ง ฝนทิ้งช่วง ช่วงแตกใบอ่อนถึงผลอ่อน', rule: 'เตือนเมื่อร้อนแห้งครบ 5 วัน',
+    act: ['เคาะยอดอ่อนนับตัว', 'ให้น้ำสม่ำเสมอ'], chem: [] }
+);

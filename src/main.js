@@ -33,16 +33,22 @@ CROP_IDS.forEach(function (id) {
   const b = document.createElement('button');
   b.type = 'button'; b.className = 'crop' + (id === S.crop ? ' on' : ''); b.dataset.id = id;
   b.innerHTML = cropIcon(id) + '<span>' + SHORT[id] + '</span>';
-  b.onclick = function () { S.crop = id; lsSet('crop', id); document.querySelectorAll('.crop').forEach(function (x) { x.classList.toggle('on', x.dataset.id === id); }); updateDateLabel(); };
+  b.onclick = function () { S.crop = id; lsSet('crop', id); document.querySelectorAll('.crop').forEach(function (x) { x.classList.toggle('on', x.dataset.id === id); }); updateDateLabel(); if (CROPS[id].perennial && !S.dateTouched) { S.date = cycleStart(CROPS[id]); $('date').value = S.date; } };
   $('crops').appendChild(b);
 });
+const TH_MN = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
+function cycleStart(c) {
+  const t = todayStr(), pm = String(c.orchard ? c.orchard.pruneMonth : 1).padStart(2, '0');
+  let y = +t.slice(0, 4); if (y + '-' + pm + '-01' > t) y--;
+  return y + '-' + pm + '-01';
+}
 function updateDateLabel() {
-  const isTree = S.crop === 'durian';
-  $('dateLabel').textContent = isTree ? 'เริ่มรอบการผลิต (วันตัดแต่งกิ่งหลังเก็บเกี่ยว)' : 'ปลูก';
-  $('dateHint').textContent = isTree ? 'ทุเรียนเป็นไม้ยืนต้น ให้ใส่วันที่เก็บเกี่ยวปีที่แล้ว หรือวันที่แต่งกิ่งรอบใหม่' : 'ข้าวหว่าน/ปักดำ ให้ใช้วันที่หว่านหรือวันที่เริ่มตกกล้า · พืชย้ายกล้าใช้วันย้ายปลูก';
+  const c = CROPS[S.crop], tree = c && c.perennial;
+  $('dateLabel').textContent = tree ? 'เริ่มรอบการผลิต (วันตัดแต่งกิ่งหลังเก็บเกี่ยว)' : 'ปลูก';
+  $('dateHint').textContent = tree ? 'ไม้ผลยืนต้น ให้ใส่วันที่ตัดแต่งกิ่งหลังเก็บเกี่ยว หรือวันเริ่มรอบใหม่' + (c.orchard ? ' (ปกติประมาณเดือน' + TH_MN[c.orchard.pruneMonth - 1] + ')' : '') : 'ข้าวหว่าน/ปักดำ ให้ใช้วันที่หว่านหรือวันที่เริ่มตกกล้า · พืชย้ายกล้าใช้วันย้ายปลูก';
 }
 $('date').value = S.date;
-$('date').onchange = function () { S.date = $('date').value; };
+$('date').onchange = function () { S.date = $('date').value; S.dateTouched = true; };
 function setPlace(lat, lon, label) {
   S.lat = lat; S.lon = lon; S.place = label || (lat.toFixed(3) + ', ' + lon.toFixed(3));
   lsSet('lat', lat); lsSet('lon', lon); lsSet('place', S.place);
@@ -105,7 +111,7 @@ async function generate() {
   S.edit = false; document.body.classList.remove('editing'); $('editbar').hidden = true; $('btnEdit').textContent = 'โหมดแก้ไขแถบ';
   S.climate = null; S.climateAll = null; S.cur = null;
   $('stage').hidden = false;
-  const cdef = CROPS[S.crop], span = Math.ceil(1.5 * (cdef.cycleDays || 150)) + 2;
+  const cdef = CROPS[S.crop], span = cdef.perennial ? cdef.cycleDays + 2 : Math.ceil(1.5 * (cdef.cycleDays || 150)) + 2;
   let note = '';
   if (S.mock) { S.climateAll = mockClimate(S.date, span); }
   else if (S.lat !== null && S.lon !== null) {
